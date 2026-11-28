@@ -47,11 +47,11 @@ prec <- tibble::tribble(
   "Noisier CH₄ analyzer \u00b7 soils",               "CH4",  PREC_CH4_LGR,   gen$sigma[gen$dataset == "Soils, upland"],
   "Precise CH₄ analyzer \u00b7 stems",               "CH4",  PREC_CH4_7810,  median(stem$sigma_camp_CH4[stem$analyzer == "Precise analyzer"], na.rm = TRUE),
   "Precise CH₄ analyzer \u00b7 agricultural soil",   "CH4",  PREC_CH4_7810,  gen$sigma[gen$dataset == "Agricultural soil, CH4"],
-  "N₂O analyzer \u00b7 agricultural soil",           "N2O",  PREC_N2O_7820,  gen$sigma[gen$dataset == "Agricultural soil, N2O"])
+  "N₂O analyzer 1 \u00b7 agricultural soil",           "N2O",  PREC_N2O_7820,  gen$sigma[gen$dataset == "Agricultural soil, N2O"])
 if (any(gen$dataset == "Coastal wetland, CH4")) prec <- bind_rows(prec, tibble::tribble(
   ~row,                                        ~gas,   ~spec,          ~sigma,
   "Precise CH₄ analyzer \u00b7 coastal wetland",    "CH4",  PREC_CH4_7810,  gen$sigma[gen$dataset == "Coastal wetland, CH4"],
-  "N₂O analyzer \u00b7 coastal wetland",            "N2O",  PREC_N2O_7820,  gen$sigma[gen$dataset == "Coastal wetland, N2O"]))
+  "N₂O analyzer 2 \u00b7 coastal wetland",            "N2O",  PREC_N2O_7820,  gen$sigma[gen$dataset == "Coastal wetland, N2O"]))
 prec <- prec %>% mutate(ratio = sigma / spec, row = factor(row, levels = rev(row)))
 p3a <- ggplot(prec, aes(y = row)) +
   geom_segment(aes(x = spec, xend = sigma, yend = row), colour = AXIS, linewidth = 1.2) +
@@ -413,16 +413,16 @@ txt <- rbind(
   c("Take \u03c3 from the datasheet",
     "Slope p-value alone, or an MDF with unstated z and t",
     "Reject closures on R\u00b2, p or CO\u2082 alone",
-    "Drop closures with low R\u00b2 or p \u2265 0.05",
+    "Exclude closures with low R\u00b2 or p \u2265 0.05",
     "Remove fluxes below the MDF, or set them to zero",
     "Log-transform",
     "Scale from the median or a back-transformed mean; remove outliers"),
   c("Real \u03c3 can be several times worse or better, which changes how many fluxes count as detected",
     "p-values are over-confident when readings are correlated; neither sees leaks or drift",
     "Valid small fluxes are rejected; leaks still pass",
-    "Drops small fluxes, and with them whole seasons and places",
+    "Excludes small fluxes, and with them whole seasons and places",
     "Removing inflates means and budgets; zeroing skews medians",
-    "Drops every zero and negative flux",
+    "Excludes every zero and negative flux",
     "Can change a budget's size and sign; removes real hot spots"),
   c("Estimate \u03c3 from your own closures",
     "MDF = 1.96 \u03c3 / t \u00d7 flux term with your \u03c3; also report the regression interval",

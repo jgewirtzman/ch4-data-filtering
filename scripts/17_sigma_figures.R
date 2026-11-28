@@ -236,11 +236,12 @@ sf <- syn %>% filter(scenario %in% keep_sc) %>%
                       levels = c("Second differences, closure median (used here)", "First differences, per closure",
                                  "First differences, whole record")),
          scenario = factor(sc_lab[match(scenario, keep_sc)], levels = rev(sc_lab)))
-sfig <- ggplot(sf, aes(ratio, scenario, colour = est)) +
+sfig <- ggplot(sf, aes(ratio, scenario, colour = est, shape = est)) +
   geom_vline(xintercept = 1, colour = AXIS) +
   stat_summary(fun = median, fun.min = function(v) quantile(v, .1), fun.max = function(v) quantile(v, .9),
                position = position_dodge(width = 0.6), size = 0.3, linewidth = 0.5) +
-  scale_colour_manual(values = c(INK, "#b3b3ae", "#6f6f6c"), name = NULL, guide = guide_legend(ncol = 1)) +
+  scale_colour_manual(values = c(INK, COL$mdf, COL$r2), name = NULL, guide = guide_legend(ncol = 1)) +
+  scale_shape_manual(values = c(16, 17, 15), name = NULL, guide = guide_legend(ncol = 1)) +
   scale_x_log10(breaks = c(0.8, 1, 1.25, 1.5, 2, 2.5)) +
   labs(x = expression("Estimated / true"~sigma~"(log scale)"), y = NULL) +
   th + legend_top()
