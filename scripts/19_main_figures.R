@@ -36,7 +36,7 @@ stem <- a03$df %>% mutate(analyzer = if_else(year == 2025, "Precise analyzer", "
 gen <- ld("20_generality.RData")$gen
 # coastal wetland closures (24_coastal_wetland.R), when present
 cw_file <- file.path(data_dir, "from_coastal_wetland_study", "coastal_closures.csv")
-cw <- if (file.exists(cw_file)) read.csv(cw_file) %>% filter(gas %in% c("CH4", "N2O")) else NULL
+cw <- if (file.exists(cw_file)) read.csv(cw_file) %>% filter(gas %in% c("CH4", "N2O"), !excluded) else NULL
 pc <- read.csv(file.path(output_dir, "precision_comparison.csv"))
 camp <- function(src) pc$CH4_precision_ppb[pc$source == src & grepl("^Campaign", pc$method)]
 prec <- tibble::tribble(

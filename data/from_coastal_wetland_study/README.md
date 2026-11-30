@@ -12,7 +12,7 @@ of the source data: do not compile them into syntheses; contact the data owner i
 | File | Content |
 |---|---|
 | `coastal_windows_clicked.csv` | Fitting window of each closure, picked by eye from the raw record (`scripts/24a_click_coastal_windows.R`) |
-| `coastal_closures.csv` | One row per closure and gas: selected goFlux model and flux, linear R2 and p-value, per-closure and campaign second-difference sigma, closure length, reference and datasheet MDF, regression interval, residual and second-difference lag-1 autocorrelation, habitat, light/dark |
+| `coastal_closures.csv` | One row per closure and gas: selected goFlux model and flux, linear R2 and p-value, per-closure and campaign second-difference sigma, closure length, reference and datasheet MDF, regression interval, residual and second-difference lag-1 autocorrelation, habitat, light/dark, and `excluded` (TRUE for the six closures logged on the evening of 16 August 2024, three per analyzer, excluded from every analysis pending a check with the field team) |
 
 Units: CO2 umol m-2 s-1; CH4 and N2O nmol m-2 s-1; sigma in ppm (CO2) or ppb (CH4, N2O).
 The raw analyzer records (LI-7810 and LI-7820, 1 Hz) are held by the data owner and are not

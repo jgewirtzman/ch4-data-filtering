@@ -14,6 +14,10 @@
 # reference MDF = 1.96 sigma / t x flux term; datasheet MDF = datasheet precision / t x
 # flux term.
 #
+# Excluded: the closures logged on the evening of 16 August 2024 (16:30 to midnight) are
+# flagged (excluded) and left out of the campaign sigma and of every analysis (05, 19, 20, 25),
+# pending a check with the field team: the records then show no chamber placement or removal.
+#
 # Loads:  data/local_full_sources/woogoompah/ (raw records and field sheet; local only)
 # Writes: data/from_coastal_wetland_study/coastal_closures.csv (one row per closure x gas)
 # ============================================================================
@@ -68,6 +72,8 @@ raw <- list(
                      N2Odry_ppb = as.numeric(a$X12)),
   "LI-7810" = tibble(POSIX.time = P(b$X9), diag = b$X5, H2O_ppm = as.numeric(b$X10),
                      CO2dry_ppm = as.numeric(b$X11), CH4dry_ppb = as.numeric(b$X12)))
+EXCLUDE <- list("LI-7820" = P(c("2024-08-16 16:30:00", "2024-08-16 23:55:00")),
+                "LI-7810" = P(c("2024-08-16 16:30:00", "2024-08-17 00:07:00")))
 # readings with a non-zero analyzer diagnostic are dropped (10 inside the windows, all spikes)
 raw <- lapply(raw, function(r) r[r$diag == "0", ])
 rm(a, b)
@@ -81,7 +87,9 @@ win <- bind_rows(lapply(seq_len(nrow(fld)), function(i) {
     lo <- clicked$start[k]; hi <- clicked$end[k] }
   w <- r[r$POSIX.time >= lo & r$POSIX.time <= hi, ]
   if (nrow(w) == 0) return(NULL)
+  fl <- EXCLUDE[[f$analyzer]]
   w %>% mutate(UniqueID = f$id, analyzer = f$analyzer, session = f$session, flag = 1L,
+               excluded = !is.null(fl) && lo < fl[2] && hi > fl[1],
                Etime = as.numeric(POSIX.time - POSIX.time[1], units = "secs"),
                Area = f$area_m2 * 1e4, Vtot = (f$vol_m3 + f$vsys_m3) * 1e3,
                Tcham = f$tempK - 273.15, Pcham = 101.325)
@@ -95,10 +103,12 @@ res <- list()
 for (an in names(gases)) for (g in gases[[an]]) {
   d <- win %>% filter(analyzer == an, is.finite(.data[[g]]))
   sc <- d %>% group_by(UniqueID, session) %>%
-    summarise(sigma_i = sigma_closure(.data[[g]], POSIX.time), .groups = "drop") %>%
-    group_by(session) %>% mutate(sigma_c = median(sigma_i, na.rm = TRUE)) %>% ungroup()
+    summarise(sigma_i = sigma_closure(.data[[g]], POSIX.time), excluded = excluded[1],
+              .groups = "drop") %>%
+    group_by(session) %>% mutate(sigma_c = median(sigma_i[!excluded], na.rm = TRUE)) %>% ungroup()
   prec_col <- sub("(dry)?_(ppm|ppb)$", "_prec", g)
   d[[prec_col]] <- sc$sigma_c[match(d$UniqueID, sc$UniqueID)]
+  d$excluded <- NULL
   fit <- suppressWarnings(goFlux(as.data.frame(d), g, H2O_col = "H2O_ppm", warn.length = 60, conf = 0.95))
   best <- suppressWarnings(best.flux(fit, criteria = c("MAE", "RMSE", "AICc", "SE", "g.factor", "kappa",
                                                        "MDF", "nb.obs", "intercept", "p-value"),
@@ -128,7 +138,8 @@ cl <- bind_rows(res) %>%
 cl$window_source <- if (is.null(clicked)) paste0("field sheet + ", DEAD_BAND, " s dead band") else "picked by hand"
 write.csv(cl, file.path(out_dir, "coastal_closures.csv"), row.names = FALSE)
 message("Wrote ", nrow(cl), " closure x gas rows")
-print(cl %>% group_by(gas) %>% summarise(n = n(), HM = mean(model == "HM"), sigma = median(sigma_c),
+message("Excluded: ", paste(unique(cl$UniqueID[cl$excluded]), collapse = ", "))
+print(cl %>% filter(!excluded) %>% group_by(gas) %>% summarise(n = n(), HM = mean(model == "HM"), sigma = median(sigma_c),
         spec = spec[paste0(gas[1], ifelse(gas[1] == "CO2", "dry_ppm", "dry_ppb"))],
         t_med = median(t_s), below_ref = mean(abs(best.flux) < MDF_ref), r2_le_05 = mean(LM.r2 <= 0.5),
         mean_flux = mean(best.flux), median_flux = median(best.flux), neg = mean(best.flux < 0)))

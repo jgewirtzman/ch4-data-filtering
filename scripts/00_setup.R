@@ -48,7 +48,7 @@ if (!raw_available) {
 # ── Instrument specifications ───────────────────────────────────────────────
 # Manufacturer precision (1-sigma, 1 sec averaging)
 
-# ABB GLA131-GGA (Microportable UGGA)
+# ABB GLA131-GGA (Microportable GGA)
 PREC_CH4_LGR  <- 0.9    # ppb
 PREC_CO2_LGR  <- 0.35   # ppm
 

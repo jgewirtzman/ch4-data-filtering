@@ -30,7 +30,7 @@ summ <- function(name, gas, surface, analyzer, flux, r2, sigma, spec, mdf_ref, m
   below <- abs(flux) < mdf_ref
   rm_mdf <- mag_change(flux, !below); rm_r2 <- mag_change(flux, is.finite(r2) & r2 > 0.5)
   # a change in |median| is not meaningful when the median and the mean differ in sign
-  # (wetland soils and coastal-wetland N2O: median within the MDF of zero and negative, mean positive)
+  # (wetland soils: median within the MDF of zero and negative, mean positive)
   if (sign(median(flux)) != sign(mean(flux))) rm_mdf[["median"]] <- rm_r2[["median"]] <- NA_real_
   data.frame(dataset = name, gas = gas, surface = surface, analyzer = analyzer, n = length(flux),
              sigma = sigma, spec = spec, sigma_ratio = sigma / spec,
@@ -100,6 +100,7 @@ for (g in c("CH4", "N2O")) {
 coastal_file <- file.path(data_dir, "from_coastal_wetland_study", "coastal_closures.csv")
 if (file.exists(coastal_file)) {
   cw <- read.csv(coastal_file)
+  cw <- cw[!cw$excluded, ]   # evening of 16 Aug 2024 (24_coastal_wetland.R)
   for (g in c("CH4", "N2O")) {
     d <- cw[cw$gas == g, ]
     rows[[paste("Coastal", g)]] <- summ(paste("Coastal wetland,", g), g, "Coastal wetland", "Precise analyzer",

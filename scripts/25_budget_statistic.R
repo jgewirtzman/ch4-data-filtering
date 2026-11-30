@@ -69,6 +69,7 @@ sets <- list(
 coastal_file <- file.path(data_dir, "from_coastal_wetland_study", "coastal_closures.csv")
 if (file.exists(coastal_file)) {
   cw <- read.csv(coastal_file)
+  cw <- cw[!cw$excluded, ]   # evening of 16 Aug 2024 (24_coastal_wetland.R)
   for (g in c("CH4", "N2O")) sets[[paste("Coastal wetland,", g)]] <- with(cw[cw$gas == g, ], list(v = best.flux, mdf = MDF_ref, r2 = LM.r2, p = lm_p))
 }
 

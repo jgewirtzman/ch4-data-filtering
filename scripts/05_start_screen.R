@@ -76,7 +76,7 @@ if (dir.exists(cw_dir) && file.exists(cw_file)) {
   raw <- list("LI-7820" = list(N2O = data.frame(t = P(a$X10), g = as.numeric(a$X12))),
               "LI-7810" = list(CH4 = data.frame(t = P(b$X9), g = as.numeric(b$X12))))
   clk <- read.csv(file.path(data_dir, "from_coastal_wetland_study", "coastal_windows_clicked.csv"))
-  cw <- read.csv(cw_file) %>% filter(gas %in% c("CH4", "N2O"))
+  cw <- read.csv(cw_file) %>% filter(gas %in% c("CH4", "N2O"), !excluded)
   s <- cw %>% rowwise() %>% mutate(
     r = list(raw[[analyzer]][[gas]]), t0 = aux$t0[match(UniqueID, aux$UniqueID)],
     ws = P(clk$start.time_corr[match(UniqueID, clk$UniqueID)]),
